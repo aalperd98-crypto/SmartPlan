@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPlan - Dinamik Günlük Planlayıcı</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="loginPage" class="page active">
+        <div class="login-bg"></div>
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-icon">⚡</div>
+                <h1>SmartPlan</h1>
+            </div>
+            <p class="login-subtitle">Lütfen hesap bilgilerinizle giriş yapın.</p>
+            
+            <div class="demo-accounts">
+                <strong>Demo Hesaplar:</strong><br>
+                Kullanıcı: alper / Şifre: 1234<br>
+                Admin: admin / Şifre: admin123
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Kullanıcı Adı</label>
+                    <div class="input-wrap">
+                        <input type="text" id="loginUsername" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Şifre</label>
+                    <div class="input-wrap">
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login">Giriş Yap</button>
+                <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text2);">
+                    Hesabınız yok mu? <a href="#" id="toRegisterBtn" style="color: var(--accent); text-decoration: none; font-weight: 600;">Hesap Oluştur</a>
+                </p>
+                <div id="loginError" class="login-error"></div>
+            </form>
+
+            <form id="registerForm" style="display: none;">
+                <div class="input-group">
+                    <label>Adınız Soyadınız</label>
+                    <div class="input-wrap">
+                        <input type="text" id="registerName" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Kullanıcı Adı</label>
+                    <div class="input-wrap">
+                        <input type="text" id="registerUsername" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Şifre</label>
+                    <div class="input-wrap">
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" style="background: linear-gradient(135deg, var(--accent3), #2bb559);">Kayıt Ol ve Giriş Yap</button>
+                <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text2);">
+                    Zaten hesabınız var mı? <a href="#" id="toLoginBtn" style="color: var(--accent); text-decoration: none; font-weight: 600;">Giriş Yap</a>
+                </p>
+                <div id="registerError" class="login-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="appShell" class="page">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">⚡</div>
+                <span>SmartPlan</span>
+            </div>
+           <nav class="sidebar-nav">
+                <div id="userNavSection">
+                    <button class="nav-item active" data-nav="dashboard" onclick="navigateTo('dashboard')">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </button>
+                    <button class="nav-item" data-nav="archive" onclick="navigateTo('archive')">
+                        <span class="nav-icon">📥</span> Arşiv
+                    </button>
+                </div>
+                
+                <div id="adminNavSection" style="display: none;">
+                    <div class="nav-section-title">Yönetim</div>
+                    <button class="nav-item" data-nav="admin" onclick="navigateTo('admin')">
+                        <span class="nav-icon">⚙️</span> Admin Panel
+                    </button>
+                </div>
+            </nav>
+            <div class="sidebar-user">
+                <div class="user-avatar" id="sidebarUserAvatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Alper Dur</div>
+                    <div class="user-role" id="sidebarUserRole">Kullanıcı</div>
+                </div>
+                <button class="btn-logout" id="btnLogout" title="Çıkış Yap">🚪</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <section id="panel_dashboard" class="content-panel active">
+                <div class="top-bar">
+                    <div>
+                        <h2 class="page-title">Dashboard</h2>
+                        <p class="page-subtitle">Bugün yapacakların seni bekliyor.</p>
+                    </div>
+                    <div class="top-actions">
+                        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">☀️</button>
+                        <button class="btn btn-primary" onclick="openAddModal()">➕ Yeni Görev</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="--accent-color: var(--accent)">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Toplam Görev</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--med)">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-value" id="statPending">0</div>
+                        <div class="stat-label">Bekleyen</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--low)">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="statDone">0</div>
+                        <div class="stat-label">Tamamlanan</div>
+                    </div>
+                    <div class="stat-card" style="--accent-color: var(--high)">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="statHigh">0</div>
+                        <div class="stat-label">Yüksek Öncelikli</div>
+                    </div>
+                </div>
+
+                <div class="section-card" style="padding: 16px 24px; margin-bottom: 20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+                        <span style="font-weight:600; color:var(--text2)">Tamamlama Oranı</span>
+                        <span id="progressLabel" style="font-weight:700; color:var(--accent)">0%</span>
+                    </div>
+                    <div class="progress-wrap">
+                        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="filters-bar">
+                    <button class="filter-btn active" data-filter="all">Tümü</button>
+                    <button class="filter-btn" data-filter="high">🔴 Yüksek</button>
+                    <button class="filter-btn" data-filter="medium">🟡 Orta</button>
+                    <button class="filter-btn" data-filter="low">🟢 Düşük</button>
+                    <input type="text" id="taskSearch" class="search-bar" placeholder="Görevlerde veya kategorilerde ara...">
+                </div>
+
+                <div id="tasksList" class="tasks-list"></div>
+            </section>
+
+            <section id="panel_archive" class="content-panel">
+                <div class="archive-header">
+                    <h2 class="page-title">Tamamlanan Görevler Arşivi</h2>
+                    <span class="badge" id="archiveCount">0</span>
+                </div>
+                <div id="archiveList" class="tasks-list"></div>
+            </section>
+
+            <section id="panel_admin" class="content-panel">
+                <h2 class="page-title" style="margin-bottom: 24px;">Sistem Yönetim Paneli</h2>
+                
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <h3>📊 Genel İstatistikler</h3>
+                        <div class="user-stat-row"><span>Sistemdeki Toplam Görev:</span> <strong id="adminStatTotal">0</strong></div>
+                        <div class="user-stat-row"><span>Bekleyen Görevler:</span> <strong id="adminStatPending" style="color:var(--med)">0</strong></div>
+                        <div class="user-stat-row"><span>Bitirilen Görevler:</span> <strong id="adminStatDone" style="color:var(--low)">0</strong></div>
+                        
+                        <h3 style="margin-top: 24px;">🤖 Veri Simülasyonu</h3>
+                        <button class="btn btn-ghost" onclick="simulateFakeUser()" style="width:100%; justify-content:center;">⚡ Fiktif Kullanıcı Verisi Üret (user2)</button>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>🛠️ Kategori Yönetimi</h3>
+                        <div style="display:flex; gap:8px; margin-bottom:16px;">
+                            <input type="text" id="newCategoryInput" class="form-control" placeholder="Yeni kategori adı...">
+                            <button class="btn btn-primary" onclick="addCategory()">Ekle</button>
+                        </div>
+                        <div id="categoryList"></div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>👥 Kullanıcı Görev Dağılımı</h3>
+                        <div id="userStatsList" style="margin-bottom: 20px;"></div>
+
+                        <h3>📈 Kategori Dağılım Grafiği</h3>
+                        <div id="categoryChart" class="chart-bar-wrap"></div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h3>📜 Sistem Canlı Aktivite Logu</h3>
+                    <div id="activityLogList" class="activity-log"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle" class="modal-title">Yeni Görev Ekle</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Görev Başlığı</label>
+                <input type="text" id="taskTitleInput" class="form-control" placeholder="Ne yapacaksın?">
+            </div>
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="taskCategory" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label>Öncelik Durumu</label>
+                <select id="taskPriority" class="form-control">
+                    <option value="high">Yüksek Öncelik</option>
+                    <option value="medium" selected>Orta Öncelik</option>
+                    <option value="low">Düşük Öncelik</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+                <button class="btn btn-primary" onclick="saveTaskModal()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
